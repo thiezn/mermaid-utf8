@@ -1,0 +1,14 @@
+[package]
+name = "mermaid-utf8"
+version = "0.1.0"
+edition = "2024"
+description = "Render Mermaid diagrams as Unicode box-drawing art"
+license = "Apache-2.0"
+readme = "README.md"
+
+[features]
+default = []
+html = []
+
+[dependencies]
+unicode-width = "0.2"
