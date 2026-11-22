@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mermaid Renderer Examples</title>
+<style>
+body { margin: 2rem; background: #f5f7fa; color: #17212b; font: 16px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+section { padding: 1rem 0 2rem; border-bottom: 1px solid #cbd5df; }
+h2 { font: 600 1.1rem/1.4 system-ui, sans-serif; }
+pre { overflow-x: auto; width: fit-content; max-width: 100%; padding: 1rem; border: 1px solid #cbd5df; background: #fff; }
+pre.diagram { padding: 1.5rem; }
+details { margin-bottom: 1rem; font: 14px/1.5 system-ui, sans-serif; }
+.b, .e { color: #536273; }
+.n { color: #075985; font-weight: 600; }
+.el { color: #9a3412; font-style: italic; }
+.t { font-weight: 700; }
+.i { font-style: italic; }
+@media (max-width: 600px) { body { margin: 1rem; } pre.diagram { padding: 1rem; } }
+</style>
+</head>
+<body>
+<h1>Mermaid Renderer Examples</h1>
+<section>
+<h2>Flowchart</h2>
+<details>
+<summary>Mermaid source</summary>
+<pre><code>flowchart LR
+  request[HTTP request] --&gt;|validate| auth{Authorized?}
+  auth --&gt;|yes| handler[Route handler]
+  auth --&gt;|no| reject[Return 401]</code></pre>
+</details>
+<pre class="diagram">                                                                      
+                                           <span class="el">yes</span>       <span class="e">┌───────────────┐</span>
+                                          <span class="e">┌─────────▶│</span> <span class="n">Route handler</span> <span class="e">│</span>
+<span class="e">┌──────────────┐</span> <span class="el">validate</span>  <span class="e">╭─────────────╮│</span>          <span class="e">└───────────────┘</span>
+<span class="e">│</span> <span class="n">HTTP request</span> <span class="e">├──────────▶│</span> <span class="n">Authorized?</span> <span class="e">├┤</span>
+<span class="e">└──────────────┘</span>           <span class="e">╰─────────────╯│</span><span class="el">no</span>        <span class="e">┌────────────┐</span>
+                                          <span class="e">└─────────▶│</span> <span class="n">Return 401</span> <span class="e">│</span>
+                                                     <span class="e">└────────────┘</span>
+</pre>
+</section>
+<section>
+<h2>Graph with subgraph</h2>
+<details>
+<summary>Mermaid source</summary>
+<pre><code>graph TD
+  subgraph Pipeline
+    parse[Parse source] --&gt; layout[Place nodes]
+  end
+  layout --&gt; draw[Draw output]</code></pre>
+</details>
+<pre class="diagram"><span class="e">┌</span><span class="n"> Pipeline </span><span class="e">──────┐</span>
+<span class="e">│┌──────────────┐│</span>
+<span class="e">││</span> <span class="n">Parse source</span> <span class="e">││</span>
+<span class="e">│└───────┬──────┘│</span>
+<span class="e">│</span>        <span class="e">│</span>       <span class="e">│</span>
+<span class="e">│</span>        <span class="e">▼</span>       <span class="e">│</span>
+<span class="e">│</span> <span class="e">┌─────────────┐│</span>
+<span class="e">│</span> <span class="e">│</span> <span class="n">Place nodes</span> <span class="e">││</span>
+<span class="e">│</span> <span class="e">└─────────────┘│</span>
+<span class="e">└────────┬───────┘</span>
+         <span class="e">│</span>
+         <span class="e">▼</span>
+  <span class="e">┌─────────────┐</span>
+  <span class="e">│</span> <span class="n">Draw output</span> <span class="e">│</span>
+  <span class="e">└─────────────┘</span>
+</pre>
+</section>
+<section>
+<h2>State diagram</h2>
+<details>
+<summary>Mermaid source</summary>
+<pre><code>stateDiagram-v2
+  [*] --&gt; Ready
+  Ready --&gt; Rendering: render request
+  Rendering --&gt; Complete: success
+  Rendering --&gt; Failed: error
+  Complete --&gt; [*]
+  Failed --&gt; Ready: retry</code></pre>
+</details>
+<pre class="diagram">           <span class="e">╭───╮</span>
+           <span class="e">│</span> <span class="n">●</span> <span class="e">│</span>
+           <span class="e">╰─┬─╯</span>
+             <span class="e">│</span>
+             <span class="e">▼</span>
+         <span class="e">╭───────╮</span>        <span class="el">retry</span>
+         <span class="e">│</span> <span class="n">Ready</span> <span class="e">│◄─────────────┐</span>
+         <span class="e">╰───┬───╯</span>              <span class="e">│</span>
+             <span class="e">│</span>                  <span class="e">│</span>
+             <span class="e">▼</span><span class="el">render request</span>    <span class="e">│</span>
+       <span class="e">╭───────────╮</span>            <span class="e">│</span>
+       <span class="e">│</span> <span class="n">Rendering</span> <span class="e">│</span>            <span class="e">│</span>
+       <span class="e">╰─────┬─────╯</span>            <span class="e">│</span>
+      <span class="e">┌──────┴──────┐</span>           <span class="e">│</span>
+      <span class="e">▼</span><span class="el">success</span>      <span class="e">▼</span><span class="el">error</span>      <span class="e">│</span>
+<span class="e">╭──────────╮</span>   <span class="e">╭────────╮</span>       <span class="e">│</span>
+<span class="e">│</span> <span class="n">Complete</span> <span class="e">│</span>   <span class="e">│</span> <span class="n">Failed</span> <span class="e">├───────┘</span>
+<span class="e">╰─────┬────╯</span>   <span class="e">╰────────╯</span>
+      <span class="e">│</span>
+      <span class="e">▼</span>
+    <span class="e">╭───╮</span>
+    <span class="e">│</span> <span class="n">●</span> <span class="e">│</span>
+    <span class="e">╰───╯</span>
+</pre>
+</section>
+<section>
+<h2>Class diagram</h2>
+<details>
+<summary>Mermaid source</summary>
+<pre><code>classDiagram
+  class Renderer {
+    +render(source)
+    +max_width
+  }
+  class Diagram {
+    +nodes
+    +edges
+  }
+  Renderer --&gt; Diagram: creates</code></pre>
+</details>
+<pre class="diagram"> <span class="e">┌─────────────────┐</span>
+ <span class="e">│</span>    <span class="n">Renderer</span>     <span class="e">│</span>
+ <span class="b">├─────────────────┤</span>
+ <span class="e">│</span> <span class="n">+max_width</span>      <span class="e">│</span>
+ <span class="b">├─────────────────┤</span>
+ <span class="e">│</span> <span class="n">+render(source)</span> <span class="e">│</span>
+ <span class="e">└────────┬────────┘</span>
+          <span class="e">│</span>
+          <span class="e">▼</span><span class="el">creates</span>
+     <span class="e">┌─────────┐</span>
+     <span class="e">│</span> <span class="n">Diagram</span> <span class="e">│</span>
+     <span class="b">├─────────┤</span>
+     <span class="e">│</span> <span class="n">+nodes</span>  <span class="e">│</span>
+     <span class="e">│</span> <span class="n">+edges</span>  <span class="e">│</span>
+     <span class="e">└─────────┘</span>
+</pre>
+</section>
+<section>
+<h2>ER diagram</h2>
+<details>
+<summary>Mermaid source</summary>
+<pre><code>erDiagram
+  USER ||--o{ SESSION : starts
+  SESSION ||--|{ EVENT : contains
+  USER {
+    string email
+    string display_name
+  }
+  SESSION {
+    int id
+    date started_at
+  }</code></pre>
+</details>
+<pre class="diagram"> <span class="e">┌─────────────────────┐</span>
+ <span class="e">│</span>        <span class="n">USER</span>         <span class="e">│</span>
+ <span class="b">├─────────────────────┤</span>
+ <span class="e">│</span> <span class="n">string email</span>        <span class="e">│</span>
+ <span class="e">│</span> <span class="n">string display_name</span> <span class="e">│</span>
+ <span class="e">└──────────┬──────────┘</span>
+            <span class="e">│</span>
+            <span class="e">│</span><span class="el">1 starts 0..*</span>
+   <span class="e">┌─────────────────┐</span>
+   <span class="e">│</span>     <span class="n">SESSION</span>     <span class="e">│</span>
+   <span class="b">├─────────────────┤</span>
+   <span class="e">│</span> <span class="n">int id</span>          <span class="e">│</span>
+   <span class="e">│</span> <span class="n">date started_at</span> <span class="e">│</span>
+   <span class="e">└────────┬────────┘</span>
+            <span class="e">│</span>
+            <span class="e">│</span><span class="el">1 contains 1..*</span>
+        <span class="e">┌───────┐</span>
+        <span class="e">│</span> <span class="n">EVENT</span> <span class="e">│</span>
+        <span class="e">└───────┘</span>
+</pre>
+</section>
+<section>
+<h2>Sequence diagram</h2>
+<details>
+<summary>Mermaid source</summary>
+<pre><code>sequenceDiagram
+  participant CLI as Command line
+  participant Renderer
+  CLI-&gt;&gt;Renderer: render(source)
+  Renderer--&gt;&gt;CLI: Unicode diagram
+  CLI-&gt;&gt;Renderer: render again
+  Renderer--&gt;&gt;CLI: cached-free result</code></pre>
+</details>
+<pre class="diagram"><span class="e">┌──────────────┐</span>      <span class="e">┌──────────┐</span>
+<span class="e">│</span> <span class="n">Command line</span> <span class="e">│</span>      <span class="e">│</span> <span class="n">Renderer</span> <span class="e">│</span>
+<span class="e">└───────┬──────┘</span>      <span class="e">└─────┬────┘</span>
+        <span class="e">│</span>                   <span class="e">│</span>
+        <span class="e">│</span>  <span class="n">render(source)</span>   <span class="e">│</span>
+        <span class="e">├──────────────────▶│</span>
+        <span class="e">│</span>                   <span class="e">│</span>
+        <span class="e">│</span>  <span class="n">Unicode diagram</span>  <span class="e">│</span>
+        <span class="e">│◄╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤</span>
+        <span class="e">│</span>                   <span class="e">│</span>
+        <span class="e">│</span>   <span class="n">render again</span>    <span class="e">│</span>
+        <span class="e">├──────────────────▶│</span>
+        <span class="e">│</span>                   <span class="e">│</span>
+        <span class="e">│</span><span class="n">cached-free result</span> <span class="e">│</span>
+        <span class="e">│◄╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤</span>
+        <span class="e">│</span>                   <span class="e">│</span>
+<span class="e">┌───────┴──────┐</span>      <span class="e">┌─────┴────┐</span>
+<span class="e">│</span> <span class="n">Command line</span> <span class="e">│</span>      <span class="e">│</span> <span class="n">Renderer</span> <span class="e">│</span>
+<span class="e">└──────────────┘</span>      <span class="e">└──────────┘</span>
+</pre>
+</section>
+</body>
+</html>
