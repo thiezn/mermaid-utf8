@@ -38,41 +38,58 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     fs::create_dir_all(output_dir)?;
 
+    generate_markdown(output_dir)?;
+    #[cfg(feature = "html")]
+    generate_html(output_dir)?;
+
+    println!("generated examples");
+    Ok(())
+}
+
+fn generate_markdown(output_dir: &Path) -> Result<(), Box<dyn Error>> {
     let mut markdown = String::from("# Mermaid Renderer Examples\n\n");
-    let mut html_sections = String::new();
     for (name, source) in EXAMPLES {
         let plain = mermaid_utf8::render_plain(source, Some(MAX_WIDTH))
-            .ok_or_else(|| format!("empty Mermaid input for {name}"))?;
-        let html = mermaid_utf8::render_html(source, Some(MAX_WIDTH))
             .ok_or_else(|| format!("empty Mermaid input for {name}"))?;
 
         markdown.push_str(&format!(
             "## {name}\n\n```mermaid\n{source}\n```\n\n```text\n{plain}\n```\n\n"
         ));
+    }
+
+    fs::write(output_dir.join("examples.md"), markdown)?;
+    Ok(())
+}
+
+#[cfg(feature = "html")]
+fn generate_html(output_dir: &Path) -> Result<(), Box<dyn Error>> {
+    fn html_document(sections: &str) -> String {
+        format!(
+            "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Mermaid Renderer Examples</title>\n<style>\nbody {{ margin: 2rem; background: #f5f7fa; color: #17212b; font: 16px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }}\nsection {{ padding: 1rem 0 2rem; border-bottom: 1px solid #cbd5df; }}\nh2 {{ font: 600 1.1rem/1.4 system-ui, sans-serif; }}\npre {{ overflow-x: auto; width: fit-content; max-width: 100%; padding: 1rem; border: 1px solid #cbd5df; background: #fff; }}\npre.diagram {{ padding: 1.5rem; }}\ndetails {{ margin-bottom: 1rem; font: 14px/1.5 system-ui, sans-serif; }}\n.b, .e {{ color: #536273; }}\n.n {{ color: #075985; font-weight: 600; }}\n.el {{ color: #9a3412; font-style: italic; }}\n.t {{ font-weight: 700; }}\n.i {{ font-style: italic; }}\n@media (max-width: 600px) {{ body {{ margin: 1rem; }} pre.diagram {{ padding: 1rem; }} }}\n</style>\n</head>\n<body>\n<h1>Mermaid Renderer Examples</h1>\n{sections}</body>\n</html>\n"
+        )
+    }
+
+    fn escape_html(source: &str) -> String {
+        source
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+    }
+
+    let mut html_sections = String::new();
+    for (name, source) in EXAMPLES {
+        let html = mermaid_utf8::render_html(source, Some(MAX_WIDTH))
+            .ok_or_else(|| format!("empty Mermaid input for {name}"))?;
+
         html_sections.push_str(&format!(
             "<section>\n<h2>{name}</h2>\n<details>\n<summary>Mermaid source</summary>\n<pre><code>{}</code></pre>\n</details>\n<pre class=\"diagram\">{html}</pre>\n</section>\n",
             escape_html(source)
         ));
     }
 
-    fs::write(output_dir.join("examples.md"), markdown)?;
     fs::write(
         output_dir.join("examples.html"),
         html_document(&html_sections),
     )?;
-    println!("generated examples.md and examples.html");
     Ok(())
-}
-
-fn html_document(sections: &str) -> String {
-    format!(
-        "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Mermaid Renderer Examples</title>\n<style>\nbody {{ margin: 2rem; background: #f5f7fa; color: #17212b; font: 16px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }}\nsection {{ padding: 1rem 0 2rem; border-bottom: 1px solid #cbd5df; }}\nh2 {{ font: 600 1.1rem/1.4 system-ui, sans-serif; }}\npre {{ overflow-x: auto; width: fit-content; max-width: 100%; padding: 1rem; border: 1px solid #cbd5df; background: #fff; }}\npre.diagram {{ padding: 1.5rem; }}\ndetails {{ margin-bottom: 1rem; font: 14px/1.5 system-ui, sans-serif; }}\n.b, .e {{ color: #536273; }}\n.n {{ color: #075985; font-weight: 600; }}\n.el {{ color: #9a3412; font-style: italic; }}\n.t {{ font-weight: 700; }}\n.i {{ font-style: italic; }}\n@media (max-width: 600px) {{ body {{ margin: 1rem; }} pre.diagram {{ padding: 1rem; }} }}\n</style>\n</head>\n<body>\n<h1>Mermaid Renderer Examples</h1>\n{sections}</body>\n</html>\n"
-    )
-}
-
-fn escape_html(source: &str) -> String {
-    source
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
 }
